@@ -108,7 +108,8 @@ section{padding:52px 0}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
 .pu{background:var(--panel);border:2px solid var(--line);padding:16px;position:relative;overflow:hidden}
 .pu::after{content:"";position:absolute;top:0;left:0;right:0;height:5px;background:var(--cyan)}
-.pu.legendary::after{background:var(--yellow)} .pu.epic::after{background:var(--pink)}
+.pu.legendary::after{background:var(--yellow)} .pu.epic::after{background:var(--pink)} .pu.mobile::after{background:var(--teal)}
+.pu.mobile .rarity{color:var(--teal)}
 .pu .ico{font-size:26px;line-height:1}
 .pu h3{font-family:"Rubik",sans-serif;font-weight:900;text-transform:none;font-size:17px;margin:10px 0 4px;letter-spacing:0}
 .pu p{margin:0;color:var(--muted);font-size:13px}
@@ -189,6 +190,8 @@ footer{padding:26px 0 40px;color:var(--dim);font-size:13px;text-align:center;bor
           <div class="fact"><b>5+ años</b><span>Administrando SWIFT</span></div>
           <div class="fact"><b>3+ años</b><span>Como CIO / CTO</span></div>
           <div class="fact"><b>La Habana</b><span>Base de operaciones · Cuba</span></div>
+          <div class="fact"><b>20–50</b><span>Equipos por semana en el taller</span></div>
+          <div class="fact"><b>5 marcas</b><span>Samsung · Apple · Xiaomi · Motorola · Tecno</span></div>
         </div>
       </div>
       <div class="stats" aria-label="Estadísticas del jugador">
@@ -221,9 +224,10 @@ footer{padding:26px 0 40px;color:var(--dim);font-size:13px;text-align:center;bor
 <section id="powerups" style="background:var(--bg2)">
   <div class="wrap">
     <div class="sec-head"><h2>Power-<em>ups</em></h2></div>
-    <p class="sec-sub">El inventario de Alain: tecnologías que domina en producción y habilidades que usa en cada misión. Los dorados son legendarios: años usándolos en un banco real.</p>
+    <p class="sec-sub">El inventario de Alain: tecnologías que domina en producción, herramientas del taller de celulares y habilidades que usa en cada misión. Los dorados son legendarios: años usándolos en un banco real.</p>
     <div class="tabs" role="tablist" aria-label="Tipo de power-up">
       <button class="tab" role="tab" aria-selected="true" data-tab="tech" type="button">⚙ Tecnologías</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="mobile" type="button">📱 Taller móvil</button>
       <button class="tab" role="tab" aria-selected="false" data-tab="skill" type="button">✦ Habilidades</button>
     </div>
     <div class="grid" id="puGrid"></div>
@@ -323,6 +327,16 @@ var TECH=[
  {name:"Postfix",ico:"📬",rarity:"epic",lvl:88,desc:"Servidores de correo que sí entregan."},
  {name:"Agentes de IA con n8n",ico:"🤖",rarity:"legendary",lvl:88,desc:"Automatización inteligente: el power-up más nuevo."}
 ];
+var MOBILE=[
+ {name:"Odin",ico:"📲",rarity:"mobile",desc:"Firmware oficial en equipos Samsung."},
+ {name:"UnlockTool",ico:"🔓",rarity:"mobile",desc:"Servicio multimarca: firmware y desbloqueos."},
+ {name:"Chimera",ico:"🧰",rarity:"mobile",desc:"Herramienta de servicio para varias marcas."},
+ {name:"3uTools",ico:"🍏",rarity:"mobile",desc:"Firmware, apps y respaldos en iPhone."},
+ {name:"ADB/Fastboot",ico:"🤖",rarity:"mobile",desc:"Android por línea de comandos."},
+ {name:"Global Unlocker",ico:"🌐",rarity:"mobile",desc:"Desbloqueos en el taller."},
+ {name:"General Unlocker",ico:"🗝️",rarity:"mobile",desc:"Desbloqueos en el taller."}
+];
+var BRANDS=["Samsung","Apple","Xiaomi","Motorola","Tecno"];
 var SKILLS=[
  {name:"Instalación de hardware",ico:"🔧",rarity:"epic",lvl:94,desc:"Del tornillo al rack, todo montado."},
  {name:"Gestión del sistema",ico:"⚙️",rarity:"legendary",lvl:95,desc:"Sistemas estables, actualizados y documentados."},
@@ -384,10 +398,10 @@ renderMissions();
 
 /* ============ POWER-UPS ============ */
 var grid=document.getElementById('puGrid');
-function rarLabel(r){return r==='legendary'?'★ Legendario':r==='epic'?'Épico':'Raro';}
+function rarLabel(r){return r==='legendary'?'★ Legendario':r==='epic'?'Épico':r==='mobile'?'Taller':'Raro';}
 function renderPU(list){
   grid.innerHTML=list.map(function(p){
-    return '<article class="pu '+p.rarity+'"><span class="rarity">'+rarLabel(p.rarity)+'</span><div class="ico" aria-hidden="true">'+p.ico+'</div><h3>'+p.name+'</h3><p>'+p.desc+'</p><div class="lvl"><label style="display:flex;justify-content:space-between;font-size:11px;color:var(--dim);font-weight:700"><span>NIVEL</span><span>'+p.lvl+'</span></label><div class="bar"><i style="width:'+p.lvl+'%"></i></div></div></article>';
+    return '<article class="pu '+p.rarity+'"><span class="rarity">'+rarLabel(p.rarity)+'</span><div class="ico" aria-hidden="true">'+p.ico+'</div><h3>'+p.name+'</h3><p>'+p.desc+'</p>'+(p.lvl?'<div class="lvl"><label style="display:flex;justify-content:space-between;font-size:11px;color:var(--dim);font-weight:700"><span>NIVEL</span><span>'+p.lvl+'</span></label><div class="bar"><i style="width:'+p.lvl+'%"></i></div></div>':'')+'</article>';
   }).join('');
 }
 renderPU(TECH);
@@ -395,7 +409,7 @@ document.querySelectorAll('.tab').forEach(function(t){
   t.addEventListener('click',function(){
     document.querySelectorAll('.tab').forEach(function(x){x.setAttribute('aria-selected','false');});
     t.setAttribute('aria-selected','true');
-    renderPU(t.getAttribute('data-tab')==='tech'?TECH:SKILLS);
+    var k=t.getAttribute('data-tab'); renderPU(k==='tech'?TECH:k==='mobile'?MOBILE:SKILLS);
   });
 });
 
@@ -406,7 +420,7 @@ function downloadCV(){
 "RESUMEN","Técnico de Software Móvil en FALCONTECH (La Habana) desde julio de 2025. Antes, Administrador de Redes con más de 5 años de experiencia en soporte de entornos de servidores, más de 5 años como administrador de SWIFT y más de 3 años combinados como CIO/CTO en dos empresas. Experto en infraestructura de red, nube y alta disponibilidad.","",
 "EXPERIENCIA",""];
   MISSIONS.slice().reverse().forEach(function(m){ lines.push("• "+m.role+" — "+m.org+", "+m.place+" ("+m.dates+")"); lines.push("  "+m.desc); });
-  lines.push("","TECNOLOGÍAS",TECH.map(function(t){return t.name;}).join(", "),"","HABILIDADES",SKILLS.map(function(s){return s.name;}).join(", "),"",
+  lines.push("","TECNOLOGÍAS",TECH.map(function(t){return t.name;}).join(", "),"","HERRAMIENTAS MÓVILES",MOBILE.map(function(t){return t.name;}).join(", "),"MARCAS: "+BRANDS.join(", ")+" · Entre 20 y 50 equipos atendidos por semana.","","HABILIDADES",SKILLS.map(function(s){return s.name;}).join(", "),"",
   "EDUCACIÓN","Licenciado en Pedagogía con especialidad en Informática — Universidad de Ciencias Pedagógicas Héctor Alfredo Pineda Zaldívar, La Habana (07/2013).","Tesis: Sitio Web de la Dirección Provincial de Justicia.","",
   "CONTACTO","Correo: alainqg28@gmail.com · Teléfono: +53 5 201 0863 · La Habana, Cuba");
   var blob=new Blob([lines.join("\n")],{type:"text/plain;charset=utf-8"});
@@ -429,12 +443,13 @@ function boot(){
   print('');
 }
 var COMMANDS={
- ayuda:function(){return 'Comandos disponibles:\n  <span class="cy">quien</span>        → quién es Alain\n  <span class="cy">experiencia</span>  → resumen de la campaña (7 misiones)\n  <span class="cy">swift</span>        → su especialidad bancaria\n  <span class="cy">tecnologias</span>  → power-ups tecnológicos\n  <span class="cy">habilidades</span>  → power-ups de habilidad\n  <span class="cy">educacion</span>    → formación y tesis\n  <span class="cy">contacto</span>     → correo, teléfono y ciudad\n  <span class="cy">contratar</span>    → la misión final 😉\n  <span class="cy">descargar</span>    → descarga su CV\n  <span class="cy">limpiar</span>      → limpia la terminal\n  …y prueba: <span class="hl">vicecity</span>, <span class="hl">cafe</span>, <span class="hl">fiesta</span>';},
+ ayuda:function(){return 'Comandos disponibles:\n  <span class="cy">quien</span>        → quién es Alain\n  <span class="cy">experiencia</span>  → resumen de la campaña (7 misiones)\n  <span class="cy">swift</span>        → su especialidad bancaria\n  <span class="cy">tecnologias</span>  → power-ups tecnológicos\n  <span class="cy">movil</span>        → el taller de celulares\n  <span class="cy">habilidades</span>  → power-ups de habilidad\n  <span class="cy">educacion</span>    → formación y tesis\n  <span class="cy">contacto</span>     → correo, teléfono y ciudad\n  <span class="cy">contratar</span>    → la misión final 😉\n  <span class="cy">descargar</span>    → descarga su CV\n  <span class="cy">limpiar</span>      → limpia la terminal\n  …y prueba: <span class="hl">vicecity</span>, <span class="hl">cafe</span>, <span class="hl">fiesta</span>';},
  help:function(){return COMMANDS.ayuda();},
  quien:function(){return '<span class="pk">Alain Quintero García</span> — Técnico de Software Móvil en FALCONTECH, taller de celulares en Mónaco, Diez de Octubre (2025–presente).\nAntes fue Administrador de Redes en el Banco Exterior de Cuba (2020–2025).\n+5 años en entornos de servidores, +5 años administrando SWIFT y +3 años como CIO/CTO en dos empresas.\nExperto en infraestructura de red, nube y alta disponibilidad. Base: La Habana. Objetivo: tu equipo.';},
  experiencia:function(){return MISSIONS.map(function(m){return '  Misión '+m.n+' · '+m.role+' — '+m.org+' ('+m.dates+')';}).join('\n')+'\n<span class="hl">Total: 7 misiones desde 2011. Ninguna abandonada.</span>';},
  swift:function(){return '🏦 <span class="hl">SWIFT</span>: +5 años administrando la mensajería financiera internacional.\nEtapas: Especialista SWIFT (2013–2015) y Administrador SWIFT (2017–2020) en el Banco Exterior de Cuba.\nTraducción: si el dinero del banco se mueve, pasa por sus manos. Y se mueve.';},
- tecnologias:function(){return '⚙ <span class="hl">Power-ups tecnológicos:</span>\n'+TECH.map(function(t){return t.name;}).join(' · ');},
+ tecnologias:function(){return '⚙ <span class="hl">Power-ups tecnológicos:</span>\n'+TECH.map(function(t){return t.name;}).join(' · ')+'\n📱 <span class="hl">Taller móvil:</span>\n'+MOBILE.map(function(t){return t.name;}).join(' · ');},
+ movil:function(){return '📱 <span class="hl">Técnico de Software Móvil</span> — FALCONTECH, Mónaco, Diez de Octubre (07/2025–presente).\nEntre 20 y 50 equipos atendidos por semana.\nMarcas: '+BRANDS.join(', ')+'.\nHerramientas: '+MOBILE.map(function(t){return t.name;}).join(', ')+'.\nFirmware, apps, desbloqueos, respaldos, cuentas Google y Samsung, desbloqueo de cuenta Google (FRP) con verificación de propiedad, micas de hidrogel y accesorios.';},
  habilidades:function(){return '✦ <span class="hl">Power-ups de habilidad:</span>\n'+SKILLS.map(function(s){return s.name;}).join(' · ')+'\nEstadística máxima: Resolución de problemas — 97/100.';},
  educacion:function(){return '🎓 Lic. en Pedagogía, especialidad Informática — Univ. de Ciencias Pedagógicas Héctor Alfredo Pineda Zaldívar, La Habana (2013).\nTesis: «Sitio Web de la Dirección Provincial de Justicia». Spoiler: luego fue CIO/CTO de esa misma institución.';},
  contacto:function(){return '✉ Correo:   <span class="cy">alainqg28@gmail.com</span>\n☎ Teléfono: <span class="cy">+53 5 201 0863</span>\n📍 Base:     La Habana, Cuba\nEscribe <span class="hl">contratar</span> para la misión final.';},
@@ -460,7 +475,7 @@ input.addEventListener('keydown',function(e){
   if(e.key==='ArrowUp'){ e.preventDefault(); if(hIdx<history.length-1){hIdx++; input.value=history[hIdx]||'';} }
   if(e.key==='ArrowDown'){ e.preventDefault(); if(hIdx>0){hIdx--; input.value=history[hIdx]||'';} else {hIdx=-1; input.value='';} }
 });
-var chipCmds=['ayuda','quien','experiencia','swift','tecnologias','contacto','contratar','descargar'];
+var chipCmds=['ayuda','quien','experiencia','movil','swift','tecnologias','contacto','contratar','descargar'];
 var chips=document.getElementById('cmdChips');
 chipCmds.forEach(function(c){
   var b=document.createElement('button'); b.type='button'; b.textContent='$ '+c;
